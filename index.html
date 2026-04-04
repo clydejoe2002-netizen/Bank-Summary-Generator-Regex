@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank Summary Generator | CA Professional Suite</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
+          integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e"
+          crossorigin="anonymous"></script>
+  <!-- SheetJS for Excel export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
+          integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"
+          crossorigin="anonymous"></script>
+  <!-- jsPDF for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+          integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"
+          crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.7.1/jspdf.plugin.autotable.min.js"
+          integrity="sha384-9xdTW5RLSj5DdR1Dckw3j5KIy2goSM/5RSprLjOTMBqOB0O8zkRsq+/BaANCwpHN"
+          crossorigin="anonymous"></script>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo-group">
+      <div class="logo-icon">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="8" fill="url(#logoGrad)"/>
+          <path d="M8 28V14l12-6 12 6v14H8z" stroke="#fff" stroke-width="1.5" fill="none"/>
+          <rect x="16" y="20" width="8" height="8" rx="1" fill="#fff" opacity=".9"/>
+          <path d="M12 14h16M20 10v4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="40" y2="40">
+              <stop offset="0%" stop-color="#B8860B"/>
+              <stop offset="100%" stop-color="#FFD700"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-title">BankSummary</span>
+        <span class="logo-sub">CA Professional Suite</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode" aria-label="Toggle dark/light mode">
+        <span class="theme-icon light-icon">☀️</span>
+        <span class="theme-icon dark-icon">🌙</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== WIZARD PROGRESS BAR ===== -->
+<div class="wizard-bar">
+  <div class="wizard-bar-inner">
+    <div class="wizard-step active" data-step="1">
+      <div class="step-circle">
+        <span class="step-num">1</span>
+        <svg class="step-check" viewBox="0 0 20 20"><polyline points="4,10 8,14 16,6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="step-label">Upload</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="wizard-step" data-step="2">
+      <div class="step-circle">
+        <span class="step-num">2</span>
+        <svg class="step-check" viewBox="0 0 20 20"><polyline points="4,10 8,14 16,6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="step-label">Extract & Review</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="wizard-step" data-step="3">
+      <div class="step-circle">
+        <span class="step-num">3</span>
+        <svg class="step-check" viewBox="0 0 20 20"><polyline points="4,10 8,14 16,6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="step-label">Summary</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="wizard-step" data-step="4">
+      <div class="step-circle">
+        <span class="step-num">4</span>
+        <svg class="step-check" viewBox="0 0 20 20"><polyline points="4,10 8,14 16,6" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="step-label">Download</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main-content">
+
+  <!-- ===== STEP 1: UPLOAD ===== -->
+  <section class="step-panel active" id="step1">
+    <div class="panel-header">
+      <h2 class="panel-title">Upload Bank Statements</h2>
+      <p class="panel-subtitle">Upload up to 7 PDF bank statements to begin analysis</p>
+    </div>
+
+    <div class="upload-zone" id="uploadZone">
+      <div class="upload-icon">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="30" fill="url(#uploadGrad)" opacity=".12"/>
+          <path d="M20 40c-4 0-8-3-8-7 0-3.5 2.5-6.5 6-7.2C18.5 22 22 19 26.5 19c3 0 5.8 1.4 7.6 3.6C35.3 22.2 36.6 22 38 22c4.4 0 8 3.6 8 8 0 .7-.1 1.3-.2 2H44" stroke="url(#uploadGrad2)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M26 48v-12m0 0l-4 4m4-4l4 4" stroke="url(#uploadGrad2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M36 48v-12m0 0l-4 4m4-4l4 4" stroke="url(#uploadGrad2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/>
+          <defs>
+            <linearGradient id="uploadGrad" x1="0" y1="0" x2="64" y2="64"><stop offset="0%" stop-color="#B8860B"/><stop offset="100%" stop-color="#FFD700"/></linearGradient>
+            <linearGradient id="uploadGrad2" x1="0" y1="0" x2="64" y2="64"><stop offset="0%" stop-color="#B8860B"/><stop offset="100%" stop-color="#DAA520"/></linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h3 class="upload-heading">Drop PDF files here</h3>
+      <p class="upload-hint">or click to browse — up to 7 PDF bank statements</p>
+      <input type="file" id="fileInput" multiple accept=".pdf" class="file-input" />
+      <button class="btn btn-primary" id="browseBtn">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Select PDF Files
+      </button>
+    </div>
+
+    <div class="file-list" id="fileList" style="display:none">
+      <div class="file-list-header">
+        <h3 class="file-list-title">Selected Files</h3>
+        <span class="file-count" id="fileCount">0 / 7</span>
+      </div>
+      <ul class="file-items" id="fileItems"></ul>
+    </div>
+
+    <div class="step-footer">
+      <div></div>
+      <button class="btn btn-primary btn-lg" id="extractBtn" disabled>
+        Extract Data
+        <svg viewBox="0 0 20 20" fill="none"><path d="M5 10h10M11 6l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 2: EXTRACT & REVIEW ===== -->
+  <section class="step-panel" id="step2">
+    <div class="panel-header">
+      <h2 class="panel-title">Extract & Review Transactions</h2>
+      <p class="panel-subtitle">Review extracted data and add custom remarks for tax classification</p>
+    </div>
+
+    <!-- Account Info Cards -->
+    <div class="account-cards" id="accountCards"></div>
+
+    <!-- Toolbar -->
+    <div class="table-toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input type="text" id="searchInput" placeholder="Search transactions..." class="search-input"/>
+        </div>
+        <select id="remarkFilter" class="toolbar-select">
+          <option value="">All Remarks</option>
+        </select>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-outline btn-sm" id="bulkRemarkBtn">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M4 6h12M4 10h8M4 14h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Bulk Remark
+        </button>
+        <button class="btn btn-outline btn-sm" id="addCustomRemarkBtn">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Manage Remarks
+        </button>
+      </div>
+    </div>
+
+    <!-- Transactions Table -->
+    <div class="table-container">
+      <table class="data-table" id="transactionTable">
+        <thead>
+          <tr>
+            <th class="col-check"><input type="checkbox" id="selectAll" class="row-checkbox"/></th>
+            <th class="sortable" data-col="date">Date <span class="sort-icon">↕</span></th>
+            <th>Particulars</th>
+            <th class="sortable" data-col="debit">Debit <span class="sort-icon">↕</span></th>
+            <th class="sortable" data-col="credit">Credit <span class="sort-icon">↕</span></th>
+            <th class="sortable" data-col="balance">Balance <span class="sort-icon">↕</span></th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody id="transactionBody"></tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      <span class="row-count" id="rowCount">0 transactions</span>
+      <div class="totals-strip">
+        <span>Total Debit: <strong id="totalDebitDisplay">₹0.00</strong></span>
+        <span>Total Credit: <strong id="totalCreditDisplay">₹0.00</strong></span>
+        <span>Net: <strong id="netDisplay">₹0.00</strong></span>
+      </div>
+    </div>
+
+    <div class="step-footer">
+      <button class="btn btn-outline btn-lg" id="backTo1">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M15 10H5M9 6l-4 4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back
+      </button>
+      <button class="btn btn-primary btn-lg" id="generateSummaryBtn">
+        Generate Summary
+        <svg viewBox="0 0 20 20" fill="none"><path d="M5 10h10M11 6l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 3: SUMMARY ===== -->
+  <section class="step-panel" id="step3">
+    <div class="panel-header">
+      <h2 class="panel-title">Summary Report</h2>
+      <p class="panel-subtitle">Remarks-based summary with debit/credit breakdown</p>
+    </div>
+
+    <!-- Overview KPIs -->
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card kpi-debit">
+        <div class="kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-label">Total Debit</span>
+          <span class="kpi-value" id="kpiDebit">₹0.00</span>
+        </div>
+      </div>
+      <div class="kpi-card kpi-credit">
+        <div class="kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12l7 7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-label">Total Credit</span>
+          <span class="kpi-value" id="kpiCredit">₹0.00</span>
+        </div>
+      </div>
+      <div class="kpi-card kpi-net">
+        <div class="kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-label">Net Balance</span>
+          <span class="kpi-value" id="kpiNet">₹0.00</span>
+        </div>
+      </div>
+      <div class="kpi-card kpi-count">
+        <div class="kpi-icon">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 10h18" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-label">Transactions</span>
+          <span class="kpi-value" id="kpiCount">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Remarks Breakdown Table -->
+    <div class="summary-section">
+      <h3 class="section-heading">Remarks-Based Breakdown</h3>
+      <div class="table-container">
+        <table class="data-table summary-table" id="summaryTable">
+          <thead>
+            <tr>
+              <th>Remark Category</th>
+              <th>Transactions</th>
+              <th>Total Debit</th>
+              <th>Total Credit</th>
+              <th>Net Amount</th>
+              <th>% of Total</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Transaction Details by Remark (collapsible) -->
+    <div class="summary-section" id="remarkDetails"></div>
+
+    <div class="step-footer">
+      <button class="btn btn-outline btn-lg" id="backTo2">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M15 10H5M9 6l-4 4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back
+      </button>
+      <button class="btn btn-primary btn-lg" id="goToDownloadBtn">
+        Export Options
+        <svg viewBox="0 0 20 20" fill="none"><path d="M5 10h10M11 6l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== STEP 4: DOWNLOAD ===== -->
+  <section class="step-panel" id="step4">
+    <div class="panel-header">
+      <h2 class="panel-title">Export Your Report</h2>
+      <p class="panel-subtitle">Download the report in your preferred format</p>
+    </div>
+
+    <div class="export-grid">
+      <div class="export-card">
+        <div class="export-icon export-pdf">
+          <svg viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" rx="10" fill="url(#pdfGrad)"/>
+            <path d="M14 10h14l10 10v18a2 2 0 01-2 2H14a2 2 0 01-2-2V12a2 2 0 012-2z" stroke="#fff" stroke-width="1.5" fill="none"/>
+            <path d="M28 10v10h10" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <text x="13" y="38" font-family="Arial" font-weight="bold" font-size="9" fill="#fff">PDF</text>
+            <defs>
+              <linearGradient id="pdfGrad" x1="0" y1="0" x2="48" y2="48"><stop offset="0%" stop-color="#B8860B"/><stop offset="100%" stop-color="#FFD700"/></linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h3 class="export-title">PDF Report</h3>
+        <p class="export-desc">Formatted professional report with account details, transaction table, and remarks summary — ready for client presentation.</p>
+        <div class="export-features">
+          <span class="badge">Account Details</span>
+          <span class="badge">Transaction Table</span>
+          <span class="badge">Remarks Summary</span>
+          <span class="badge">KPI Overview</span>
+        </div>
+        <button class="btn btn-primary btn-block" id="downloadPdfBtn">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M10 3v10M6 9l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Download as PDF
+        </button>
+      </div>
+
+      <div class="export-card">
+        <div class="export-icon export-excel">
+          <svg viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" rx="10" fill="url(#excelGrad)"/>
+            <rect x="10" y="14" width="28" height="20" rx="2" stroke="#fff" stroke-width="1.5" fill="none"/>
+            <path d="M10 20h28M10 26h28M22 14v20" stroke="#fff" stroke-width="1.5"/>
+            <text x="10" y="42" font-family="Arial" font-weight="bold" font-size="8" fill="#fff">XLS</text>
+            <defs>
+              <linearGradient id="excelGrad" x1="0" y1="0" x2="48" y2="48"><stop offset="0%" stop-color="#217346"/><stop offset="100%" stop-color="#2da85d"/></linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h3 class="export-title">Excel / CSV</h3>
+        <p class="export-desc">Raw transaction data and summary in spreadsheet format for further analysis in Excel, Google Sheets, or Tally integration.</p>
+        <div class="export-features">
+          <span class="badge">Raw Data</span>
+          <span class="badge">Summary Sheet</span>
+          <span class="badge">Tally-Ready</span>
+        </div>
+        <div class="export-btn-group">
+          <button class="btn btn-success btn-block" id="downloadExcelBtn">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 3v10M6 9l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Download Excel (.xlsx)
+          </button>
+          <button class="btn btn-outline btn-block" id="downloadCsvBtn">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M10 3v10M6 9l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Download CSV (.csv)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-footer">
+      <button class="btn btn-outline btn-lg" id="backTo3">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M15 10H5M9 6l-4 4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to Summary
+      </button>
+      <button class="btn btn-primary btn-lg" id="startOverBtn">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M4 10a6 6 0 116 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 14V10H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Start Over
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Processing Modal -->
+<div class="modal-overlay" id="processingModal">
+  <div class="modal modal-processing">
+    <div class="spinner-ring"></div>
+    <h3 class="modal-title">Processing PDFs…</h3>
+    <p class="modal-subtitle" id="processingStatus">Initializing PDF parser…</p>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <span class="progress-label" id="progressLabel">0%</span>
+  </div>
+</div>
+
+<!-- Bulk Remark Modal -->
+<div class="modal-overlay" id="bulkRemarkModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Apply Bulk Remark</h3>
+      <button class="modal-close" id="closeBulkRemark" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc" id="bulkRemarkDesc">Apply a remark to all selected transactions.</p>
+      <label class="form-label">Select or type remark</label>
+      <div class="remark-input-group">
+        <select id="bulkRemarkSelect" class="form-select">
+          <option value="">— Choose existing remark —</option>
+        </select>
+        <input type="text" id="bulkRemarkInput" class="form-input" placeholder="Or type a new remark…"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="cancelBulkRemark">Cancel</button>
+      <button class="btn btn-primary" id="applyBulkRemark">Apply Remark</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Remarks Modal -->
+<div class="modal-overlay" id="manageRemarksModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Manage Remark Categories</h3>
+      <button class="modal-close" id="closeManageRemarks" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">Add or remove remark categories used for tax classification.</p>
+      <div class="remark-add-row">
+        <input type="text" id="newRemarkInput" class="form-input" placeholder="New remark category…"/>
+        <button class="btn btn-primary btn-sm" id="addRemarkBtn">Add</button>
+      </div>
+      <ul class="remark-tag-list" id="remarkTagList"></ul>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="closeManageRemarksDone">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<footer class="app-footer">
+  <p>BankSummary Generator &copy; <span id="currentYear"></span> &bull; Professional Tool for Chartered Accountants</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
