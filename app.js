@@ -150,11 +150,13 @@ function addFiles(newFiles) {
     App.files.push(f);
   }
   renderFileList();
+  renderThumbnails();
 }
 
 function removeFile(idx) {
   App.files.splice(idx, 1);
   renderFileList();
+  renderThumbnails();
 }
 
 function renderFileList() {
@@ -188,6 +190,74 @@ function renderFileList() {
   items.querySelectorAll('.file-remove').forEach(btn => {
     btn.addEventListener('click', () => removeFile(parseInt(btn.dataset.idx)));
   });
+}
+
+// ── PDF Thumbnail Rendering ────────────────────────────
+async function renderThumbnails() {
+  const section   = document.getElementById('thumbSection');
+  const grid      = document.getElementById('thumbGrid');
+  const pageCount = document.getElementById('thumbPageCount');
+
+  grid.innerHTML = '';
+
+  if (App.files.length === 0 || typeof pdfjsLib === 'undefined') {
+    section.style.display = 'none';
+    return;
+  }
+
+  section.style.display = '';
+  let totalPages = 0;
+
+  for (let fi = 0; fi < App.files.length; fi++) {
+    const f = App.files[fi];
+    let pdf;
+    try {
+      const buf = await f.arrayBuffer();
+      pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    } catch (_) {
+      continue;
+    }
+
+    for (let p = 1; p <= pdf.numPages; p++) {
+      totalPages++;
+      const pageNum = totalPages;
+      const fileIdx = fi;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'img-thumb';
+
+      const canvas = document.createElement('canvas');
+      wrapper.appendChild(canvas);
+
+      const numBadge = document.createElement('span');
+      numBadge.className = 'img-thumb-num';
+      numBadge.textContent = pageNum;
+      wrapper.appendChild(numBadge);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'img-thumb-del';
+      delBtn.title = 'Remove ' + f.name;
+      delBtn.setAttribute('aria-label', 'Remove ' + f.name);
+      delBtn.innerHTML = '<svg viewBox="0 0 20 20" fill="none" width="14" height="14"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      delBtn.addEventListener('click', () => removeFile(fileIdx));
+      wrapper.appendChild(delBtn);
+
+      grid.appendChild(wrapper);
+
+      // Render the page to canvas asynchronously
+      (async (pdfDoc, pageIndex, canvasEl) => {
+        try {
+          const page = await pdfDoc.getPage(pageIndex);
+          const vp   = page.getViewport({ scale: 0.5 });
+          canvasEl.width  = vp.width;
+          canvasEl.height = vp.height;
+          await page.render({ canvasContext: canvasEl.getContext('2d'), viewport: vp }).promise;
+        } catch (_) { /* ignore render errors */ }
+      })(pdf, p, canvas);
+    }
+  }
+
+  pageCount.textContent = totalPages + (totalPages === 1 ? ' page' : ' pages');
 }
 
 function formatBytes(b) {
@@ -848,6 +918,7 @@ document.getElementById('startOverBtn').addEventListener('click', () => {
   App.selectedRows.clear();
   App.sortCol = null;
   renderFileList();
+  renderThumbnails();
   goToStep(1);
 });
 
